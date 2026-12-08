@@ -1,0 +1,25 @@
+name: Keep canvas lit
+
+# One commit a day so new weeks on the right of the graph stay light green.
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  pixel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit today's pixel
+        run: |
+          git config user.name "Rakshitk2223"
+          git config user.email "jrakshitk35@gmail.com"
+          date -u +%F >> canvas.txt
+          git commit -am "pixel $(date -u +%F)"
+          git push
