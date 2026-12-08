@@ -8,8 +8,13 @@ Shade rule (inferred from live data, not documented by GitHub): a day's level
 is ceil(count / (R/4)), where R is roughly the count of a "busy" day. With
 letters at 100, any day up to 25 stays light green, including future real work.
 
+The pattern repeats every PERIOD weeks from ANCHOR, so the daily job
+(--today) keeps drawing it forward: the text scrolls left like a ticker and
+lines up again in the same place every year.
+
 Usage:  python3 paint.py            # dry run: prints the grid and commit count
-        python3 paint.py --write    # appends the commits to the current branch
+        python3 paint.py --write    # backfills the visible window (fresh repo only)
+        python3 paint.py --today    # commits today's pixel (run daily by keep-lit.yml)
 """
 import datetime as dt
 import re
@@ -25,6 +30,8 @@ LETTER = 100          # contributions on a letter day
 BACKGROUND = 1        # contributions on every other day
 LEFT = 7              # first week column of the text
 CURSOR_COL = 51       # typing-cursor column (covers the 1-2 Dec 2026 busy days)
+PERIOD = 52           # weeks before the pattern repeats (52 weeks = one year)
+ANCHOR = dt.date(2025, 12, 7)  # Sunday of week column 0 when first painted
 
 FONT = {  # 7 rows tall: Sunday..Saturday
     "B": ["#### ", "#   #", "#   #", "#### ", "#   #", "#   #", "#### "],
@@ -56,7 +63,25 @@ def grid():
     return lit
 
 
+def is_lit(day, lit):
+    i = (day - ANCHOR).days
+    return (i % 7, (i // 7) % PERIOD) in lit
+
+
+def today():
+    """Commit today's (UTC) pixel. Real activity is not subtracted: it is not known yet."""
+    day = dt.datetime.now(dt.timezone.utc).date()
+    n = LETTER if is_lit(day, grid()) else BACKGROUND
+    for k in range(n):
+        with open("canvas.txt", "a") as f:
+            f.write(f"{day} {k + 1}\n")
+        subprocess.run([GIT, "commit", "-qam", f"pixel {day} #{k + 1}"], check=True)
+    print(f"{day}: {n} commit(s)")
+
+
 def main():
+    if "--today" in sys.argv:
+        return today()
     first, last, real = real_counts()
     start, end = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
     if start.weekday() != 6:

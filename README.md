@@ -5,10 +5,12 @@ Contribution-graph art: backdated commits that spell **BUILD AI ▌** across the
 `paint.py` reads the live graph, then adds commits so every day lands on an exact count:
 letters and cursor at 100, everything else at 1. Real activity is subtracted, so busy days blend in.
 
-A daily GitHub Action (`.github/workflows/keep-lit.yml`) adds one commit, so new weeks on the right stay light green.
+A daily GitHub Action (`.github/workflows/keep-lit.yml`) runs `paint.py --today`, which keeps drawing
+the pattern forward. The graph is a rolling year, so BUILD AI scrolls left one column a week like a ticker,
+and lines up in the same place again every 52 weeks. It reads in full for about 14 weeks a year
+(roughly November to February); the rest of the year you see it mid-scroll.
 
-The graph is a rolling 365-day window, so the letters drift left one column a week;
-"B" starts clipping around the end of January 2027.
+No repaint is needed. The steps below are only for starting over with a new design.
 
 ## Redraw
 

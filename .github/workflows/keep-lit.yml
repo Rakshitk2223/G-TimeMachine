@@ -1,12 +1,11 @@
-name: Keep canvas lit
+name: Keep BUILD AI scrolling
 
-# One commit a day so new weeks on the right of the graph stay light green.
+# Draws today's pixel: 100 commits on a letter day, 1 otherwise.
+# BUILD AI scrolls left like a ticker and lines up again every 52 weeks.
 on:
   schedule:
     - cron: '30 6 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
@@ -20,6 +19,5 @@ jobs:
         run: |
           git config user.name "Rakshitk2223"
           git config user.email "jrakshitk35@gmail.com"
-          date -u +%F >> canvas.txt
-          git commit -am "pixel $(date -u +%F)"
+          python3 paint.py --today
           git push
